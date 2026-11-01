@@ -81,15 +81,20 @@ class Loader
 
     protected function getRootPath(string $root): string
     {
-        $baseRoot = App::instance()->root();
-
-        if (
-            is_dir($root) === false &&
-            strpos($root, $baseRoot) === false
-        ) {
-            return $baseRoot . DIRECTORY_SEPARATOR . ltrim($root, DIRECTORY_SEPARATOR);
+        // absolute paths to existing directories are used as they are
+        if ($this->isAbsolute($root) === true && is_dir($root) === true) {
+            return $root;
         }
 
-        return $root;
+        // all other paths are relative to the index root
+        return App::instance()->root() . '/' . ltrim($root, '/\\');
+    }
+
+    protected function isAbsolute(string $path): bool
+    {
+        return
+            str_starts_with($path, '/') === true ||
+            str_starts_with($path, '\\') === true ||
+            preg_match('/^[a-z]:[\/\\\\]/i', $path) === 1;
     }
 }
