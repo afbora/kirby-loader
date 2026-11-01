@@ -2,9 +2,9 @@
   "name": "afbora/kirby-loader",
   "description": "Plugins loader from multiple roots for Kirby",
   "keywords": [
-    "kirby3",
     "kirby4",
-    "kirby5"
+    "kirby5",
+    "kirby6"
   ],
   "version": "2.3.2",
   "type": "kirby-plugin",
@@ -21,8 +21,13 @@
     }
   ],
   "require": {
-    "php": "^7.4|^8.0",
+    "php": "^8.1",
     "getkirby/composer-installer": "^1.2"
+  },
+  "extra": {
+    "kirby": {
+      "compatible": "^4.3 || ^5.0 || ^6.0"
+    }
   },
   "config": {
     "optimize-autoloader": true,
