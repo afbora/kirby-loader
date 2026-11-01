@@ -41,17 +41,21 @@ class Loader
         }
 
         // read directory and register all plugins in given path
-        foreach (Dir::read($root, null, true) as $path) {
-            $this->readDir($path);
+        foreach (Dir::read($root) as $dirname) {
+            // skip hidden and disabled plugins like the core does
+            if (
+                str_starts_with($dirname, '.') === true ||
+                str_starts_with($dirname, '_') === true
+            ) {
+                continue;
+            }
+
+            $this->readDir($root . '/' . $dirname);
         }
     }
 
     protected function readDir(string $root): bool
     {
-        if (in_array(substr(basename($root), 0, 1), ['.', '..']) === true) {
-            return false;
-        }
-
         if (is_dir($root) === false) {
             return false;
         }
