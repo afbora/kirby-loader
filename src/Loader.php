@@ -2,17 +2,19 @@
 
 namespace Afbora;
 
+use Closure;
 use Kirby\Cms\App;
 use Kirby\Filesystem\Dir;
 use Kirby\Filesystem\F;
+use Kirby\Toolkit\A;
 
 class Loader
 {
-    protected $roots = [];
+    protected array $roots = [];
 
     public function __construct()
     {
-        $this->roots = option('afbora.loader.roots', []);
+        $this->roots = A::wrap(option('afbora.loader.roots', []));
     }
 
     public function register(): void
@@ -20,7 +22,7 @@ class Loader
         foreach ($this->roots as $root) {
             if (is_string($root) === true) {
                 $root = $this->getRootPath($root);
-            } elseif (is_a($root, 'Closure') === true) {
+            } elseif ($root instanceof Closure) {
                 $root = $this->getRootPath($root());
             } else {
                 // not supported type
@@ -34,22 +36,19 @@ class Loader
     protected function pluginsLoader(string $root): void
     {
         // check and register directly plugin directory
-        $singlePluginRegister = $this->readDir($root);
+        if ($this->readDir($root) === true) {
+            return;
+        }
 
         // read directory and register all plugins in given path
-        if ($singlePluginRegister === false) {
-            foreach (Dir::read($root, null, true) as $path) {
-                $this->readDir($path);
-            }
+        foreach (Dir::read($root, null, true) as $path) {
+            $this->readDir($path);
         }
     }
 
-    protected function readDir(?string $root = null): bool
+    protected function readDir(string $root): bool
     {
-        if (
-            $root === null ||
-            in_array(substr(basename($root), 0, 1), ['.', '..']) === true
-        ) {
+        if (in_array(substr(basename($root), 0, 1), ['.', '..']) === true) {
             return false;
         }
 
@@ -57,24 +56,21 @@ class Loader
             return false;
         }
 
-        $dirname = basename($root);
+        $entry  = $root . '/index.php';
+        $script = $root . '/index.js';
+        $styles = $root . '/index.css';
 
-        $entry  = $root . DIRECTORY_SEPARATOR . 'index.php';
-        $script = $root . DIRECTORY_SEPARATOR . 'index.js';
-        $styles = $root . DIRECTORY_SEPARATOR . 'index.css';
-
-        if (is_dir($root) === true && is_file($entry) === true) {
-            F::loadOnce($entry, false);
+        if (is_file($entry) === true) {
+            F::loadOnce($entry, allowOutput: false);
         } elseif (is_file($script) === true || is_file($styles) === true) {
             App::plugin(
-                name: 'plugins/' . $dirname,
+                name: 'plugins/' . basename($root),
                 extends: [],
                 root: $root
             );
         } else {
             return false;
         }
-
 
         return true;
     }
