@@ -1,3 +1,5 @@
+![Kirby Loader](.github/cover.png)
+
 # Kirby Loader
 
 The Kirby Loader allows you to install plugins from multiple root directories. You can easily manage plug-ins by grouping them.
