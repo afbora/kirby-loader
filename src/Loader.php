@@ -66,7 +66,11 @@ class Loader
         if (is_dir($root) === true && is_file($entry) === true) {
             F::loadOnce($entry, false);
         } elseif (is_file($script) === true || is_file($styles) === true) {
-            App::plugin('plugins/' . $dirname, ['root' => $root]);
+            App::plugin(
+                name: 'plugins/' . $dirname,
+                extends: [],
+                root: $root
+            );
         } else {
             return false;
         }
