@@ -20,16 +20,19 @@ class Loader
     public function register(): void
     {
         foreach ($this->roots as $root) {
-            if (is_string($root) === true) {
-                $root = $this->getRootPath($root);
-            } elseif ($root instanceof Closure) {
-                $root = $this->getRootPath($root());
-            } else {
-                // not supported type
-                continue;
+            // a closure can return a root, a list of roots or nothing
+            if ($root instanceof Closure) {
+                $root = $root();
             }
 
-            $this->pluginsLoader($root);
+            foreach (A::wrap($root) as $path) {
+                // skip empty and not supported values
+                if (is_string($path) === false || $path === '') {
+                    continue;
+                }
+
+                $this->pluginsLoader($this->getRootPath($path));
+            }
         }
     }
 
